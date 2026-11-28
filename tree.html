@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Introduction to Trees</title>
+<style>
+
+:root{--red:#e3350d;--yellow:#ffcb05;--ink:#f4f6fb;--bg:#171c2b;--panel:#232a3f;--muted:#aab3cc;
+--hd:'Courier New',Courier,monospace;--bd:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+@media (prefers-color-scheme:light){:root{--ink:#1a2036;--bg:#f3efe2;--panel:#fff;--muted:#555e7a}h2{color:var(--red)!important}}
+
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--bd);font-weight:600;overflow:hidden}
+.deck{height:100%;position:relative}
+.slide{position:absolute;inset:0;padding:5vh 7vw 14vh;display:none;flex-direction:column;justify-content:center;gap:2vh;overflow-y:auto}
+.slide.on{display:flex}
+
+h1,h2{font-family:var(--hd);font-weight:700;line-height:1.4;margin:0}
+h1{font-size:clamp(24px,4.6vw,52px)}h2{font-size:clamp(20px,3.2vw,36px);color:var(--yellow)}
+p{font-size:clamp(15px,1.8vw,21px);line-height:1.5;max-width:60ch;margin:0}.muted{color:var(--muted)}
+
+.ball{width:clamp(110px,20vw,200px);aspect-ratio:1;border-radius:50%;border:6px solid #111;position:relative;overflow:hidden;
+background:linear-gradient(#e3350d 0 47%,#111 47% 53%,#fff 53%);flex:none;cursor:pointer}
+.ball::after{content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:6px solid #111}
+.ball.shake{animation:wobble .6s ease-in-out 3}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
+
+.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:0;border-radius:999px;padding:10px 18px;font:800 clamp(13px,1.6vw,18px) var(--bd);color:#fff;cursor:pointer;outline-offset:3px}
+.chip[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.panel{background:var(--panel);border-radius:14px;padding:14px 20px;border-left:8px solid var(--yellow)}
+.btn{background:var(--red);color:#fff;border:3px solid #111;border-radius:10px;padding:10px 16px;font:700 clamp(14px,1.6vw,18px) var(--hd);cursor:pointer;box-shadow:0 5px 0 #111}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #111}
+input{font:700 18px var(--hd);width:90px;padding:8px;border-radius:8px;border:3px solid #111;background:var(--panel);color:var(--ink)}
+
+.fig{background:var(--panel);border-radius:14px;padding:10px;width:min(100%,440px);flex:none}
+.fig svg{width:100%;height:auto;display:block}
+.fig line{stroke:var(--muted);stroke-width:3}
+.fig circle{fill:var(--bg);stroke:var(--yellow);stroke-width:3}
+.fig text{fill:var(--ink);font:800 15px var(--bd);text-anchor:middle}
+.fig .hl circle{fill:var(--red);stroke:#111}.fig .hl text{fill:#fff} 
+.fig .gone{opacity:.15}
+.minis{display:flex;gap:12px;flex-wrap:wrap}.mini{width:130px}
+
+nav{position:fixed;left:0;right:0;bottom:0;padding:12px 7vw calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,var(--bg) 40%)}
+.dots{display:flex;gap:7px}.dots b{width:11px;height:11px;border-radius:50%;background:var(--muted);opacity:.5;cursor:pointer}.dots b.on{background:var(--red);opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+
+<section class="slide on">
+  <div class="row"><div class="ball" id="hero" role="button" aria-label="Decorative ball, click to wobble"></div>
+  <div><h1>Introduction to Trees</h1><p class="muted" style="margin-top:2vh">Discrete Mathematics. Press → to begin.</p></div></div>
+</section>
+
+<section class="slide">
+  <h2>What is a tree?</h2>
+  <div class="row">
+    <div style="display:grid;gap:2vh">
+      <p>A tree shows hierarchical relationships between elements, called nodes.</p>
+      <div class="panel"><p>It is a connected, undirected graph with no cycles.</p></div>
+      <div class="panel"><p>Any two vertices are joined by exactly one path.</p></div>
+      <div class="panel"><p>N vertices always means N − 1 edges.</p></div>
+    </div>
+    <div class="fig" id="figA"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Parts of a tree</h2>
+  <p>Pick a part and see it highlighted in the picture.</p>
+  <div class="chips" id="parts"></div>
+  <div class="row"><div class="fig" id="figB"></div><div class="panel"><p id="partsInfo">Select a part.</p></div></div>
+</section>
+
+<section class="slide">
+  <h2>Centers and bi-centers</h2>
+  <p>The eccentricity of a vertex is its largest distance to any other vertex. A center has the smallest eccentricity.</p>
+  <div class="panel"><p>Step 1: remove every vertex of degree 1, along with its edge.</p></div>
+  <div class="panel"><p>Step 2: repeat until one vertex or two joined vertices remain.</p></div>
+  <div class="panel"><p>One left: a central tree. Two left: a bi-central tree. Every tree is one or the other.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Example 1: find the center</h2>
+  <p>Press the button to remove the degree-1 vertices, one round at a time.</p>
+  <div class="row"><div class="fig" id="c1fig"></div>
+  <div style="display:grid;gap:14px"><button class="btn" id="c1step">Remove leaves</button><button class="btn" id="c1reset">Reset</button></div></div>
+  <div class="panel"><p id="c1msg" aria-live="polite">Seven vertices. Ready.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Example 2: find the bi-center</h2>
+  <p>Same steps, different tree. Watch what is left at the end.</p>
+  <div class="row"><div class="fig" id="c2fig"></div>
+  <div style="display:grid;gap:14px"><button class="btn" id="c2step">Remove leaves</button><button class="btn" id="c2reset">Reset</button></div></div>
+  <div class="panel"><p id="c2msg" aria-live="polite">Six vertices. Ready.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Labeled and unlabeled trees</h2>
+  <p>A labeled tree gives each vertex a unique number from 1 to n. There are n^(n−2) of them. For n = 3 that is 3 trees:</p>
+  <div class="minis" id="lab"></div>
+  <p>An unlabeled tree has no numbers, only a shape. With 4 vertices there are 2 shapes:</p>
+  <div class="minis" id="unlab"></div>
+</section>
+
+<section class="slide">
+  <h2>Kinds of trees</h2>
+  <p>Pick a kind to read more.</p>
+  <div class="chips" id="kinds"></div>
+  <div class="panel"><p id="kindsInfo">Select a kind.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Rooted and binary trees</h2>
+  <div class="row">
+    <div style="display:grid;gap:2vh">
+      <div class="panel"><p>R is the root. Every edge leads away from it.</p></div>
+      <div class="panel"><p>Each vertex here has at most 2 children, so this is a binary tree.</p></div>
+      <div class="panel"><p>Vertices with no children (D, E, F) are leaves.</p></div>
+    </div>
+    <div class="fig" id="figC"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Binary search tree</h2>
+  <div class="row">
+    <div style="display:grid;gap:2vh">
+      <div class="panel"><p>Left sub-tree values are less than or equal to the vertex.</p></div>
+      <div class="panel"><p>Right sub-tree values are greater than or equal to it.</p></div>
+      <div class="panel"><p>Height: the number of links from the root to the deepest vertex. Here it is 3.</p></div>
+    </div>
+    <div class="fig" id="figD"></div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <h2>Search the tree</h2>
+  <p>Type a number and press Search. The path from the root lights up.</p>
+  <div class="row"><div class="fig" id="figE"></div>
+  <div style="display:grid;gap:14px"><input id="key" type="number" value="7" aria-label="Key to search"><button class="btn" id="go">Search</button></div></div>
+  <div class="panel"><p id="searchMsg" aria-live="polite">Start at the root, 8.</p></div>
+</section>
+
+
+<section class="slide">
+  <h2>Binary search tree cost</h2>
+  <p>Pick an operation to see the average and worst case.</p>
+  <div class="chips" id="cost"></div>
+  <div class="panel"><p id="costInfo">Select an operation.</p></div>
+</section>
+
+</div>
+
+<nav>
+  <button class="btn" id="prev" aria-label="Previous slide">&lt;</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next" aria-label="Next slide">&gt;</button>
+</nav>
+
+<script>
+(function(){
+
+
+var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0,dots=document.getElementById('dots');
+slides.forEach(function(_,i){var b=document.createElement('b');b.onclick=function(){go(i)};dots.appendChild(b)});
+function go(n){cur=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach(function(s,i){s.classList.toggle('on',i===cur)});
+  [].forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===cur)})}
+document.getElementById('prev').onclick=function(){go(cur-1)};
+document.getElementById('next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1)});
+go(0);
+document.getElementById('hero').onclick=function(){this.classList.remove('shake');void this.offsetWidth;this.classList.add('shake')};
+
+
+function draw(box,nodes,edges,o){
+  o=o||{};var hl=o.hl||{},gone=o.gone||{};
+  var h='<svg viewBox="0 0 '+(o.w||340)+' '+(o.h||200)+'" role="img" aria-label="Tree diagram">';
+  edges.forEach(function(e){var a=nodes[e[0]],b=nodes[e[1]];
+    h+='<line class="'+(gone[e[0]]||gone[e[1]]?'gone':'')+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>'});
+  for(var id in nodes){var n=nodes[id],t=n[2]===undefined?id:n[2];
+    h+='<g class="'+(hl[id]?'hl ':'')+(gone[id]?'gone':'')+'"><circle cx="'+n[0]+'" cy="'+n[1]+'" r="'+(o.r||18)+'"/><text x="'+n[0]+'" y="'+(n[1]+5)+'">'+t+'</text></g>'}
+  box.innerHTML=h+'</svg>';
+}
+
+
+var A={1:[170,30],2:[90,100],3:[250,100],4:[50,170],5:[130,170],6:[250,170]};
+var AE=[[1,2],[1,3],[2,4],[2,5],[3,6]];
+draw(document.getElementById('figA'),A,AE);
+
+var C={R:[170,30],B:[90,100],C:[250,100],D:[50,170],E:[130,170],F:[250,170]};
+var CE=[['R','B'],['R','C'],['B','D'],['B','E'],['C','F']];
+draw(document.getElementById('figC'),C,CE,{hl:{R:true}});
+
+var D={8:[180,28],3:[100,90],10:[260,90],1:[60,152],6:[140,152],14:[300,152],4:[110,214],7:[170,214],13:[270,214]};
+var DE=[[8,3],[8,10],[3,1],[3,6],[10,14],[6,4],[6,7],[14,13]];
+draw(document.getElementById('figD'),D,DE,{w:360,h:240});
+draw(document.getElementById('figE'),D,DE,{w:360,h:240});
+
+var figB=document.getElementById('figB');draw(figB,A,AE);
+
+function makeChips(boxId,infoId,list,onPick){
+  var box=document.getElementById(boxId),info=document.getElementById(infoId);
+  list.forEach(function(it){
+    var b=document.createElement('button');b.className='chip';b.textContent=it[0];b.style.background=it[1];b.setAttribute('aria-pressed','false');
+    b.onclick=function(){[].forEach.call(box.children,function(c){c.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');info.textContent=it[0]+': '+it[2];if(onPick)onPick(it)};
+    box.appendChild(b)})}
+
+makeChips('parts','partsInfo',[
+  ['Leaf','#3f9b3f','a vertex of degree 1. It touches just one edge. Here: 4, 5 and 6.',{4:1,5:1,6:1}],
+  ['Internal node','#2f7fd1','a vertex of degree 2 or more. Here: 1, 2 and 3.',{1:1,2:1,3:1}],
+  ['Root','#b3362d','in a rooted tree, the special start vertex. Every edge leads away from it. Here: 1.',{1:1}],
+  ['Edges','#c99a00','this tree has 6 vertices and 5 edges, which is N - 1.',{}]
+],function(it){draw(figB,A,AE,{hl:it[3]})});
+
+makeChips('kinds','kindsInfo',[
+  ['Labeled','#6a4c93','each vertex gets a unique number from 1 to n. There are n^(n-2) labeled trees on n vertices.'],
+  ['Unlabeled','#3aa8b8','vertices carry no numbers. The tutorial gives the count as the nth Catalan number, which strictly fits certain rooted binary shapes, so check your textbook.'],
+  ['Rooted','#b3362d','one special vertex, the root, from which every edge originates.'],
+  ['Ordered','#d1457f','a rooted tree where the children of each internal vertex are put in order.'],
+  ['m-ary','#e8590c','a rooted tree where each internal vertex has at most m children.'],
+  ['Full m-ary','#c0392b','a rooted tree where each internal vertex has exactly m children.'],
+  ['Binary','#3f9b3f','an m-ary tree with m = 2, so each vertex has at most two children.']]);
+
+makeChips('cost','costInfo',[
+  ['Space','#555e7a','average O(n), worst case O(n).'],
+  ['Search','#2f7fd1','average O(log n), worst case O(n).'],
+  ['Insertion','#3f9b3f','average O(log n), worst case O(n).'],
+  ['Deletion','#b3362d','average O(log n), worst case O(n).']]);
+
+function mini(boxId,nodes,edges){var d=document.createElement('div');d.className='fig mini';document.getElementById(boxId).appendChild(d);draw(d,nodes,edges,{w:120,h:70,r:13})}
+[[2,1,3],[1,2,3],[1,3,2]].forEach(function(l){
+  mini('lab',{a:[20,35,l[0]],b:[60,35,l[1]],c:[100,35,l[2]]},[['a','b'],['b','c']])});
+mini('unlab',{a:[15,35,''],b:[45,35,''],c:[75,35,''],d:[105,35,'']},[['a','b'],['b','c'],['c','d']]);
+mini('unlab',{m:[60,38,''],a:[20,14,''],b:[100,14,''],c:[60,62,'']},[['m','a'],['m','b'],['m','c']]);
+
+function center(p,nodes,edges,ready){
+  var fig=document.getElementById(p+'fig'),msg=document.getElementById(p+'msg'),gone={};
+  function alive(){return Object.keys(nodes).filter(function(i){return !gone[i]})}
+  function show(){draw(fig,nodes,edges,{gone:gone,w:340,h:200})}
+  function step(){
+    var left=alive();
+    if(left.length<=2){msg.textContent='Done. Press Reset to try again.';return}
+    var deg={};left.forEach(function(i){deg[i]=0});
+    edges.forEach(function(e){if(!gone[e[0]]&&!gone[e[1]]){deg[e[0]]++;deg[e[1]]++}});
+    var leaves=left.filter(function(i){return deg[i]===1});
+    leaves.forEach(function(i){gone[i]=true});show();
+    left=alive();
+    if(left.length===1)msg.textContent='Removed '+leaves.join(', ')+'. One vertex left: '+left[0]+' is the center, so this is a central tree.';
+    else if(left.length===2)msg.textContent='Removed '+leaves.join(', ')+'. Two joined vertices left: '+left.join(' and ')+' are the bi-center, so this is a bi-central tree.';
+    else msg.textContent='Removed '+leaves.join(', ')+'. '+left.length+' vertices left. Press again.'}
+  function reset(){gone={};show();msg.textContent=ready}
+  document.getElementById(p+'step').onclick=step;document.getElementById(p+'reset').onclick=reset;show()}
+center('c1',{a:[40,40],b:[100,100],c:[170,100],d:[240,100],e:[300,40],f:[170,170],g:[240,170]},
+  [['a','b'],['b','c'],['c','d'],['d','e'],['c','f'],['f','g']],'Seven vertices. Ready.');
+center('c2',{a:[50,40],b:[50,160],c:[120,100],d:[220,100],e:[290,40],f:[290,160]},
+  [['a','c'],['b','c'],['c','d'],['d','e'],['d','f']],'Six vertices. Ready.');
+
+var L={8:3,3:1,6:4,14:13},R={8:10,3:6,10:14,6:7};
+function search(){
+  var k=Number(document.getElementById('key').value),cur=8,path={},steps=[];
+  while(cur!==undefined){path[cur]=true;
+    if(k===cur){steps.push('Found '+k+'.');break}
+    var next=k<cur?L[cur]:R[cur];
+    steps.push('Compare with '+cur+': '+k+(k<cur?' is smaller, go left.':' is larger, go right.'));
+    if(next===undefined){steps.push(k+' is not in the tree.');break}
+    cur=next}
+  draw(document.getElementById('figE'),D,DE,{w:360,h:240,hl:path});
+  document.getElementById('searchMsg').textContent=steps.join(' ')}
+document.getElementById('go').onclick=search;
+
+})();
+</script>
+</body>
+</html>
